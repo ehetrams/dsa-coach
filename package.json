@@ -1,0 +1,12 @@
+{
+  "name": "dsa-coach",
+  "version": "1.0.0",
+  "description": "A DSA interview coach that remembers why you got each question wrong (Buildathon 2026, PS-03).",
+  "type": "module",
+  "scripts": {
+    "dev": "node src/server/index.js",
+    "start": "node src/server/index.js",
+    "test:memory": "node scripts/test-memory.js"
+  },
+  "dependencies": { "dotenv": "^16.4.5", "express": "^4.19.2", "geniffy": "latest" }
+}
