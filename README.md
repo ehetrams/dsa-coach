@@ -14,7 +14,7 @@
 | | |
 | --- | --- |
 | Video (3 minutes) | _add link after recording_ |
-| Live app | _add link after deploying (or run locally, below)_ |
+| Live app | https://dsa-coach-uajy.onrender.com |
 | Slides (PDF) | [docs/slides.pdf](docs/slides.pdf) |
 | Problem statement | PS-03 · Adaptive Tutoring from Past Mistakes |
 
