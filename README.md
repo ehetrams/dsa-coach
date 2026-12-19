@@ -30,13 +30,14 @@ A practice tutor with one memory space per student. Each wrong answer is saved w
 
 | Step | What happens | Code |
 | --- | --- | --- |
-| Save | Every answer is saved as a log line: misconception tag, WRONG/RIGHT/MASTERED, time, question id, student's reasoning | [`remember()`](src/memory/index.js), [`logLine()`](src/server/progress.js) |
-| Return | Student closes the session and signs in again later; the space `user_<id>` still holds the history | [`/api/login`](src/server/index.js) |
-| Retrieve | `briefing()` before the coach speaks; `context()` to rebuild per-misconception state | [`recall()`, `history()`](src/memory/index.js) |
-| Continue | The next question targets the open misconception; MASTERED retires it | [`/api/question`, `/api/answer`](src/server/index.js) |
+| Save | Every wrong answer is saved to Geniffy as a plain sentence: the topic, the misconception, what the student chose and their own reasoning. Correct answers on a weak spot and mastery are saved too | [`remember()`](src/memory/index.js), [`/api/answer`](src/server/index.js) |
+| Return | The student closes the session and signs in again later. Their space `user_<id>` still holds the history | [`/api/login`](src/server/index.js) |
+| Retrieve | `briefing()` before the coach speaks; `context()` fills the "What the coach remembers" panel | [`recall()`, `history()`](src/memory/index.js) |
+| Continue | The next question is aimed at the open misconception, and the coach repeats the student's own reasoning. Two correct answers in a row retire it | [`/api/question`](src/server/index.js) |
 
-- **Spaces:** one per student (`user_<id>`), id chosen by the server at sign-in, never taken from the request body
-- **Data:** test data only. "Forget me" calls `forgetSpace()`. Answers are graded by the answer key; only the student's own input and the graded outcome are saved, never model guesses.
+- **Spaces:** one per student (`user_<id>`), chosen by the server at sign-in, never taken from the request body
+- **Data:** test data only. "Forget me" calls `forgetSpace()` and also clears the student's counters. Answers are graded by the answer key; only the student's own input and the graded outcome are saved, never model guesses.
+- **Design note:** Geniffy rewrites notes in its own words, so it is not reliable for exact counters. Geniffy holds the readable memory (what went wrong and why). A small server-side counter file (`data/progress.json`, [`progress.js`](src/server/progress.js)) tracks open / 0-2 / mastered so the next question is chosen exactly.
 
 ## Impact
 
@@ -47,7 +48,8 @@ Before: a wrong answer is a lost mark. After: it becomes a tracked misconception
 ```
 Browser (vanilla JS) --> Express server --> src/memory/index.js --> Geniffy (space user_<id>)
    answer + reasoning      grades by key        briefing() / context() / memories.add() / forgetSpace()
-   <-- coach message, next question aimed at the open mistake
+                           progress.js: open / streak / mastered counters
+   <-- coach message (from memory) + next question aimed at the open mistake
 ```
 
 ## Project structure
@@ -72,7 +74,7 @@ npm run test:memory         # should print: [geniffy] history found the note: tr
 npm run dev                 # http://localhost:3000
 ```
 
-Without a key the app falls back to a local JSON file (`[local]`), which is fine for trying the UI but **not** for the judged demo. Never commit `.env`.
+Without a key the app falls back Progress counters are stored in `data/progress.json` (git-ignored), so they live on the machine running the server. Geniffy memory persists across machines; the counters do not. 
 
 ## Tech stack
 
@@ -84,7 +86,7 @@ Without a key the app falls back to a local JSON file (`[local]`), which is fine
 | Memory | Geniffy |
 
 ## Team
-
+|Bape|
 | Name | Role | GitHub |
 | --- | --- | --- |
 | Ehteram Ansari | Full-stack | |
